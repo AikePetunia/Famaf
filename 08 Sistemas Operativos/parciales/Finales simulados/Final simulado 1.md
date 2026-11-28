@@ -10,17 +10,19 @@
 Se compila y ejecuta el siguiente programa (`./a.out`, sin argumentos). Suponga que ninguna llamada falla.
 
 ```c
-#include <stdio.h>
-#include <unistd.h>
-#include <sys/wait.h>
-
 int main(void) {
     pid_t a = fork();
     pid_t b = fork();
-    if (a == 0 && b == 0) printf("c\n");
-    else if (a == 0)      printf("h\n");
-    else if (b == 0)      printf("p\n");
-    else { wait(NULL); printf("P\n"); }
+    if (a == 0 && b == 0) { 
+	    printf("c\n");
+    } else if (a == 0) {
+	    printf("h\n");
+    } else if (b == 0) {
+	    printf("p\n");
+    } else { 
+	    wait(NULL); 
+	    printf("P\n"); 
+    }
     return 0;
 }
 ```
