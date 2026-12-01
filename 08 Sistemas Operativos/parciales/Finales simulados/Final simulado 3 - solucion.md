@@ -52,15 +52,15 @@ Cómo se deduce cada paso:
 
 Direcciones de los headers (fijas desde la Foto 3): 16384 (120), 16512 (56), 16576 (300), 16884 (resto).
 
-| Entre | Operación | Cómo se ve |
-|---|---|---|
-| 0 y 1 | **`16392 = malloc(120)`** | Aparece un usado de 120 y el libre baja a 4088−120−8 = 3960. |
-| 1 y 2 | **`16520 = malloc(56)`** | El header nuevo está en 16384+8+120 = 16512, y el puntero es 16520. |
-| 2 y 3 | **`16584 = malloc(300)`** | El header en 16576 y el resto libre en 16884. |
-| 3 y 4 | **`free(16520)`** | El de 56 pasa a `next: 16884` y `head` apunta a él (16512). |
-| 4 y 5 | **`free(16392)`** | El de 120 pasa a `next: 16512` y `head` apunta a 16384. |
-| 5 y 6 | **`16392 = malloc(56)`** | ¡First fit toma el **primero de la lista**, el de 120, y lo **parte**! Queda un usado de 56 y un libre de 120−56−8 = **56** en 16448. |
-| 6 y 7 | **`16456 = malloc(40)`** | El primero de la lista es el de 16448 (56 ≥ 40). Lo parte: un usado de 40 y un libre de 56−40−8 = **8** en 16496. |
+| Entre | Operación                 | Cómo se ve                                                                                                                            |
+| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 y 1 | **`16392 = malloc(120)`** | Aparece un usado de 120 y el libre baja a 4088−120−8 = 3960.                                                                          |
+| 1 y 2 | **`16520 = malloc(56)`**  | El header nuevo está en 16384+8+120 = 16512, y el puntero es 16520.                                                                   |
+| 2 y 3 | **`16584 = malloc(300)`** | El header en 16576 y el resto libre en 16884.                                                                                         |
+| 3 y 4 | **`free(16520)`**         | El de 56 pasa a `next: 16884` y `head` apunta a él (16512).                                                                           |
+| 4 y 5 | **`free(16392)`**         | El de 120 pasa a `next: 16512` y `head` apunta a 16384.                                                                               |
+| 5 y 6 | **`16392 = malloc(56)`**  | ¡First fit toma el **primero de la lista**, el de 120, y lo **parte**! Queda un usado de 56 y un libre de 120−56−8 = **56** en 16448. |
+| 6 y 7 | **`16456 = malloc(40)`**  | El primero de la lista es el de 16448 (56 ≥ 40). Lo parte: un usado de 40 y un libre de 56−40−8 = **8** en 16496.                     |
 
 > Trampas:
 > - En 5→6 parece que reusa el hueco exacto de 56 (en 16512), pero first fit recorre **desde head**, y head es el bloque de 120.
@@ -73,13 +73,13 @@ Direcciones de los headers (fijas desde la Foto 3): 16384 (120), 16512 (56), 165
 
 ### a)
 
-| VA | dir | tab | Física |
-|---|---|---|---|
-| `0x00001234` | 0 | 1 | 0x0B000[1] = 0x10001 → **`0x10001234`** |
-| `0x00401234` | 1 | 1 | 0x0C000[1] = 0x10001 → **`0x10001234`** (¡la misma!) |
-| `0x00402ABC` | 1 | 2 | 0x0C000[2] = 0x20000 → **`0x20000ABC`** |
-| `0x007FF010` | 1 | 0x3FF | 0x0C000[0x3FF] = 0x0B000 → **`0x0B000010`** |
-| `0x00800000` | 2 | — | PDE ausente → **page fault** |
+| VA           | dir | tab   | Física                                               |
+| ------------ | --- | ----- | ---------------------------------------------------- |
+| `0x00001234` | 0   | 1     | 0x0B000[1] = 0x10001 → **`0x10001234`**              |
+| `0x00401234` | 1   | 1     | 0x0C000[1] = 0x10001 → **`0x10001234`** (¡la misma!) |
+| `0x00402ABC` | 1   | 2     | 0x0C000[2] = 0x20000 → **`0x20000ABC`**              |
+| `0x007FF010` | 1   | 0x3FF | 0x0C000[0x3FF] = 0x0B000 → **`0x0B000010`**          |
+| `0x00800000` | 2   | —     | PDE ausente → **page fault**                         |
 
 ### b)
 
@@ -133,11 +133,11 @@ Paso a paso:
 ### b)
 
 | Proceso | Llegada | 1ra vez | Fin | T<sub>turnaround</sub> | T<sub>response</sub> |
-|---|---|---|---|---|---|
-| A | 0 | 0 | 17 | **17** | **0** |
-| B | 1 | 2 | 11 | **10** | **1** |
-| C | 3 | 4 | 13 | **10** | **1** |
-| D | 5 | 5 | 12 | **7** | **0** |
+| ------- | ------- | ------- | --- | ---------------------- | -------------------- |
+| A       | 0       | 0       | 17  | **17**                 | **0**                |
+| B       | 1       | 2       | 11  | **10**                 | **1**                |
+| C       | 3       | 4       | 13  | **10**                 | **1**                |
+| D       | 5       | 5       | 12  | **7**                  | **0**                |
 
 C es interactivo: nunca agota el quantum, se queda en Q0 y por eso tiene buena respuesta cada vez que vuelve de I/O.
 
@@ -205,12 +205,12 @@ up(s1);                         up(s2);                 }
 - 4 KiB = 2<sup>12</sup> B.
 - Índices de 32 bits: hay 2<sup>32</sup> bloques direccionables.
 
-| | 2<sup>16</sup> i-nodos | 2<sup>22</sup> i-nodos | Cuenta |
-|---|---|---|---|
-| i-bmap | **8 KiB** | **512 KiB** | 1 bit por i-nodo: 2<sup>16</sup> / 8 B, o 2<sup>22</sup> / 8 B |
-| d-bmap | **512 MiB** | **512 MiB** | 2<sup>32</sup> bits = 2<sup>29</sup> B |
-| inode table | **16 MiB** | **1 GiB** | 2<sup>16</sup> · 2<sup>8</sup> B, o 2<sup>22</sup> · 2<sup>8</sup> B |
-| data region | **16 TiB** | **16 TiB** | 2<sup>32</sup> · 2<sup>12</sup> B |
+|             | 2<sup>16</sup> i-nodos | 2<sup>22</sup> i-nodos | Cuenta                                                               |
+| ----------- | ---------------------- | ---------------------- | -------------------------------------------------------------------- |
+| i-bmap      | **8 KiB**              | **512 KiB**            | 1 bit por i-nodo: 2<sup>16</sup> / 8 B, o 2<sup>22</sup> / 8 B       |
+| d-bmap      | **512 MiB**            | **512 MiB**            | 2<sup>32</sup> bits = 2<sup>29</sup> B                               |
+| inode table | **16 MiB**             | **1 GiB**              | 2<sup>16</sup> · 2<sup>8</sup> B, o 2<sup>22</sup> · 2<sup>8</sup> B |
+| data region | **16 TiB**             | **16 TiB**             | 2<sup>32</sup> · 2<sup>12</sup> B                                    |
 
 La cantidad de i-nodos **no cambia** la d-bmap ni la data region: esas dependen del ancho del índice.
 
@@ -227,14 +227,14 @@ La cantidad de i-nodos **no cambia** la d-bmap ni la data region: esas dependen 
 
 ## Ejercicio 7 — V/F
 
-| | | |
-|---|---|---|
-| a | **V** | Con muchos procesos interactivos en la cola alta, los de abajo pueden no correr nunca. |
-| b | **V** | Es el "gaming" del scheduler. La regla del *allotment*, que cuenta el tiempo total usado en el nivel, lo evita. |
-| c | **V** | Es la versión apropiativa de SJF: siempre corre el que menos le falta. Es óptimo en turnaround si se conocen las duraciones. |
-| d | **F** | Es una función de biblioteca (libc). Usa syscalls (`brk`/`sbrk`, `mmap`) **sólo a veces**, cuando necesita más memoria. |
-| e | **F** | Apunta **8 bytes después** del header. `free(p)` encuentra el header en `p − 8`. |
-| f | **F** | La reduce, pero puede seguir habiendo huecos libres no contiguos entre bloques usados. |
-| g | **F** | Las condition variables no tienen memoria: un `signal` sin nadie esperando se pierde. Los semáforos sí "recuerdan" con su contador. |
-| h | **V** | Por la semántica Mesa: al despertar, la condición puede ya no valer, ya sea porque otro hilo se adelantó o por un *spurious wakeup*. Hay que re-chequearla. |
-| i | **F** | El hard link es otra entrada de directorio con el **mismo** i-nodo. El symlink es un archivo **aparte**, con su propio i-nodo, que guarda la ruta. |
+|     |       |                                                                                                                                                             |
+| --- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a   | **V** | Con muchos procesos interactivos en la cola alta, los de abajo pueden no correr nunca.                                                                      |
+| b   | **V** | Es el "gaming" del scheduler. La regla del *allotment*, que cuenta el tiempo total usado en el nivel, lo evita.                                             |
+| c   | **V** | Es la versión apropiativa de SJF: siempre corre el que menos le falta. Es óptimo en turnaround si se conocen las duraciones.                                |
+| d   | **F** | Es una función de biblioteca (libc). Usa syscalls (`brk`/`sbrk`, `mmap`) **sólo a veces**, cuando necesita más memoria.                                     |
+| e   | **F** | Apunta **8 bytes después** del header. `free(p)` encuentra el header en `p − 8`.                                                                            |
+| f   | **F** | La reduce, pero puede seguir habiendo huecos libres no contiguos entre bloques usados.                                                                      |
+| g   | **F** | Las condition variables no tienen memoria: un `signal` sin nadie esperando se pierde. Los semáforos sí "recuerdan" con su contador.                         |
+| h   | **V** | Por la semántica Mesa: al despertar, la condición puede ya no valer, ya sea porque otro hilo se adelantó o por un *spurious wakeup*. Hay que re-chequearla. |
+| i   | **F** | El hard link es otra entrada de directorio con el **mismo** i-nodo. El symlink es un archivo **aparte**, con su propio i-nodo, que guarda la ruta.          |

@@ -547,9 +547,9 @@ Cada i-nodo tiene `size` (bytes), 8 bloques directos y 1 puntero a bloque **indi
 | 7      | 513  | 16  | 16  | 16  | 16  | 16  | 16  | 16  | 16  | 16  |
 **ibmap**
 
-| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| 1 | 1 | 0 | 1 | 0 | 1 | 1 | 0 |
+| 0   | 1   | 2   | 3   | 4   | 5   | 6   | 7   |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1   | 1   | 0   | 1   | 0   | 1   | 1   | 0   |
 
 **Contenido de algunos bloques de datos** (primeras entradas, como índices de 32 bits)
 
