@@ -54,7 +54,7 @@ Fork() duplica un proceso actual ->
 
 Los valores previos a un fork, son los que quedan para padre y hijo. Los valores no se cruzan. 
 
-wait(NULL), espera a cualquier hijo a terminar. Pero sigue siendo 1.
+wait(NULL), espera al hijo directo a terminar.
 
 Despues de cada if, o else, el resto se ejecuta igual. x sigue siendo el mismo valor que imprimieron.
 
@@ -96,7 +96,8 @@ PC con **2 núcleos** sin hyperthreading. `./calc` es CPU-bound monohilo y solo 
 | 3 `./calc` a la vez                                                     | `(6.0, 4.0)` cada uno                                                           |
 | 4 `./calc` a la vez                                                     | `(8.0, 4.0)` cada uno<br><br>En cpu sigue costando lo mismo, pero sale lo mismo |
 | `./calc -t 4` (4 hilos, mismo trabajo total que 2 `./calc`)             | `(4.0, 8.0)`                                                                    |
-| `./grep` IO-bound, solo mide `(9.0, 0.5)`; corrido junto con 2 `./calc` | `./grep` = `(4.1, 4.1)`                                                         |
+| `./grep` IO-bound, solo mide `(9.0, 0.5)`; corrido junto con 2 `./calc` | `./grep` = `(9.0, 0.5)`                                                         |
+|                                                                         | .                                                                               |
 
 ---
 
@@ -315,7 +316,7 @@ Cada proceso, ocupa 3 segundos en el procesador. Es lo que cuesta en computo.
 | 4 `./sim` a la vez                                                                     | `(3.0, 3.0)` cada uno                                         |
 | 6 `./sim` a la vez                                                                     | `(5.0, 3.0)` cada uno                                         |
 | 8 `./sim` a la vez                                                                     | `(6.0, 3.0)` cada uno                                         |
-| `./sim -t 8` (8 hilos, mismo trabajo total que 4 `./sim`)                              | `(2.5, 4.5)` (Mas cpu pq es mas hilo, menos tiempo tarda irl) |
+| `./sim -t 8` (8 hilos, mismo trabajo total que 4 `./sim`)                              | `(3.0, 1.0)` (Mas cpu pq es mas hilo, menos tiempo tarda irl) |
 | `./copy` IO-bound, solo mide `(12.0, 0.6)`; dos `./copy` a la vez sobre el mismo disco | `(24,0, 0.6)` cada uno                                        |
 
 ---
@@ -341,49 +342,73 @@ c) ¿LRU es siempre mejor que FIFO?
 
 ## Ejercicio 11 — Heap: deducir operaciones
 
-Mismas reglas que el Ej 4 (header de 8 B, base 16384). Completar `malloc` o `free` con parámetro y puntero.
+Heap de 4096 bytes, estructura de OSTEP cap. 17, header de 8 bytes. Base 16384 (Foto 0: `head = 16384`). Completar `malloc` o `free` (tachar el otro), con parámetro y puntero, en decimal.
 
 ```
-     Foto 0                Foto 1                Foto 2                Foto 3
-head→[4088|next 0]         [64  |magic]          [64  |magic]          [64  |magic]
-                      head→[4016|next 0]         [32  |magic]          [32  |magic]
-                                            head→[3976|next 0]         [100 |magic]
-                                                                  head→[3868|next 0]
+     Foto 0                     Foto 1                     Foto 2
+head→[size 4088|next 0]         [size 64  |magic]          [size 64  |magic]
+                           head→[size 4016|next 0]         [size 32  |magic]
+                                                      head→[size 3976|next 0]
 
-     Foto 4                Foto 5                Foto 6
-     [64  |magic]     head→[64  |next 16456]     [20  |magic]
-head→[32  |next 16604]     [32  |next 16604]head→[36  |next 16456]
-     [100 |magic]          [100 |magic]          [32  |next 16604]
-     [3868|next 0]         [3868|next 0]         [100 |magic]
-                                                 [3868|next 0]
+     Foto 3                     Foto 4                     Foto 5
+     [size 64  |magic]          [size 64  |magic]     head→[size 64  |next 16456]
+     [size 32  |magic]     head→[size 32  |next 16604]     [size 32  |next 16604]
+     [size 100 |magic]          [size 100 |magic]          [size 100 |magic]
+head→[size 3868|next 0]         [size 3868|next 0]         [size 3868|next 0]
+
+     Foto 6
+     [size 20  |magic]
+head→[size 36  |next 16456]
+     [size 32  |next 16604]
+     [size 100 |magic]
+     [size 3868|next 0]
 ```
 
-| Entre | malloc | free |
-|---|---|---|
-| 0 y 1 | `____ = malloc(___)` | `free(____)` |
-| 1 y 2 | `____ = malloc(___)` | `free(____)` |
-| 2 y 3 | `____ = malloc(___)` | `free(____)` |
-| 3 y 4 | `____ = malloc(___)` | `free(____)` |
-| 4 y 5 | `____ = malloc(___)` | `free(____)` |
-| 5 y 6 | `____ = malloc(___)` | `free(____)` |
+| Entre | malloc                           | free        |
+| ----- | -------------------------------- | ----------- |
+| 0 y 1 | 16384 + 8 = malloc(64)  // 16456 |             |
+| 1 y 2 | 16456 + 8 = malloc(32) // 16496  |             |
+| 2 y 3 | 16496 + 8 = malloc(100) // 16004 |             |
+| 3 y 4 |                                  | free(16464) |
+| 4 y 5 |                                  | free(16392) |
+| 5 y 6 | 16392 = malloc(20)               |             |
 
 ---
 
 ## Ejercicio 12 — Heap: completar las fotos
 
-Mismas reglas. Se ejecuta:
+Heap de 4096 bytes, estructura de OSTEP cap. 17, header de 8 bytes. Base 16384. Se ejecuta:
 
-```c
-p1 = malloc(40);
-p2 = malloc(80);
-p3 = malloc(24);
-free(p1);
-p4 = malloc(16);
-free(p3);
+| Entre | Operación |
+| ----- | --------- |
+| 0 y 1 | `p1 = malloc(40)` |
+| 1 y 2 | `p2 = malloc(80)` |
+| 2 y 3 | `p3 = malloc(24)` |
+| 3 y 4 | `free(p1)` |
+| 4 y 5 | `p4 = malloc(16)` |
+| 5 y 6 | `free(p3)` |
+
+Completar cada bloque con `size` y `magic` o `next` (en decimal), y marcar `head→`. Dar el valor de `p1`, `p2`, `p3` y `p4`.
+
+```
+     Foto 0                     Foto 1                     Foto 2
+head→[size 4088|next 0]         [size 4040|next=0]         [size 3952|next0]
+                                [size 40|magic1234567]     [size 80|magic1234567]
+                                                           [size 40|magic1234567]
+
+     Foto 3                     Foto 4                     Foto 5
+     [size 3904|next0]     [size 3904|next0]     [size ____|__________]
+     [size 24|magic1234567]     [size 24|magic1234567]     [size ____|__________]
+     size 80|magic1234567     size 80|magic1234567     [size ____|__________]
+     [size 40|magic1234567]     [size 40|next=16552]     [size ____|__________]
+                                                           [size ____|__________]
+
+     Foto 6
+     [size ____|__________]
+     [size ____|__________]
+     [size ____|__________]
+     [size ____|__________]
+     [size ____|__________]
 ```
 
-a) Dar el valor de `p1`, `p2`, `p3` y `p4`.
-
-b) Dibujar las 7 fotos (Foto 0 = estado inicial). En cada bloque poner `size` y `magic: 1234567` o `next: ___` según corresponda, y marcar a dónde apunta `head`.
-
-c) En la foto final, escribir la free-list en orden desde `head`.
+`p1 = ____`   `p2 = ____`   `p3 = ____`   `p4 = ____`
