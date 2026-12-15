@@ -1,4 +1,4 @@
-# Sistemas Operativos — Final simulado 1
+3# Sistemas Operativos — Final simulado 1
 
 > Estilo parciales 2026. Todos los ejercicios valen lo mismo. Tiempo sugerido: 3 h.
 > Solución: [[Final simulado 1 - solucion]]
